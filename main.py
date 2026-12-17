@@ -97,7 +97,8 @@ def sigma(x):
         if p * p > n:
             break
         if n % p == 0:
-            e = 0
+            n //= p
+            e = 1
             while n % p == 0:
                 n //= p
                 e += 1
@@ -117,7 +118,13 @@ def sigma(x):
             i = j
     total = 1
     for p, e in fac:
-        total *= (pow(p, e + 1) - 1) // (p - 1)
+        # e == 1 is by far the common case; skip pow and the division.
+        if e == 1:
+            total *= p + 1
+        elif e == 2:
+            total *= 1 + p + p * p
+        else:
+            total *= (pow(p, e + 1) - 1) // (p - 1)
     return total
 
 
@@ -127,13 +134,15 @@ def main():
         data = f.read().split()
     nums = [int(t) for t in data[1:]]
     cache = {}
+    get = cache.get
     lines = []
+    append = lines.append
     for x in nums:
-        v = cache.get(x)
+        v = get(x)
         if v is None:
             v = sigma(x)
             cache[x] = v
-        lines.append(str(v))
+        append(str(v))
     out = "/output/" + name.rsplit(".", 1)[0] + ".out"
     with open(out, "w") as f:
         f.write("\n".join(lines))
